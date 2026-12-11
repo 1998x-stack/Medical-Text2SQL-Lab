@@ -1,34 +1,101 @@
 # Medical Text2SQL Lab
 
-面向中文医疗数据分析的 Text-to-SQL、Retrieval-Augmented Generation (RAG) 与 Reinforcement Learning with Verifiable Rewards (RLVR) 研究工程。
+> Reproducible healthcare Text-to-SQL · Schema RAG · SFT/QLoRA · RLVR/GRPO · Agent engineering
 
-> 本仓库当前发布的是分阶段设计文档，不是已部署的医疗产品。默认使用完全虚构的合成数据；不提供临床建议，不连接真实医院数据库。
+面向企业医疗数据分析的中文 Text2SQL 研究工程。目标不是简单生成 SQL，而是把规则化合成数据、可验证训练任务、可靠执行反馈、领域模型训练与受控 Agent 连接成完整研发闭环。
 
-## Research questions
-
-1. 企业缩写 Schema、业务语义、复杂 JOIN 如何可靠 grounding？
-2. 如何从历史 SQL 生成可验证任务，避免模板泄漏及偶然执行等价？
-3. 在相同预算下，SFT、GRPO、奖励塑形和 RAG 分别贡献多少？
+**Release scope:** 本次为 P00–P08 完整 Markdown 设计发布。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。仓库尚未导入前序本地实验代码、SQLite 工件或模型权重，也未完成真实 GPU 训练和生产部署。
 
 ## Architecture
 
 ```mermaid
-flowchart LR
- A[Synthetic DB] --> B[Dataset Factory]
- B --> C[SQL Verifier]
- C --> D[Base and SFT]
- D --> E[GRPO RLVR]
- E --> F[Evaluation]
- F --> G[Agent]
- A --> H[Schema and Semantic RAG]
- H --> D
- H --> G
+flowchart TD
+ A[8 Synthetic Databases] --> B[Dataset Factory]
+ A --> C[Schema and Semantic Catalog]
+ B --> D[Oracle and SQL Verifier]
+ C --> E[Schema RAG]
+ E --> F[Base Baseline]
+ B --> G[SFT / QLoRA]
+ E --> G
+ G --> H[GRPO / RLVR]
+ D --> H
+ F --> I[Controlled Evaluation]
+ H --> I
+ E --> J[Online Agent]
+ I --> J
+ J --> D
 ```
+
+## Phase branches
+
+Each phase is a cumulative documentation snapshot, not a claim of implementation completion. main contains the latest complete design.
+
+| Phase | Specification | Historical branch |
+|---|---|---|
+| P00 Foundation | [工程契约](docs/phases/P00_FOUNDATION.md) | [phase/00-foundation](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/00-foundation) |
+| P01 Database | [数据库环境](docs/phases/P01_DATABASE.md) | [phase/01-database](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/01-database) |
+| P02 Dataset | [自动标注与评测](docs/phases/P02_DATASET.md) | [phase/02-dataset](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/02-dataset) |
+| P03 Verifier | [安全执行与奖励](docs/phases/P03_VERIFIER.md) | [phase/03-verifier](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/03-verifier) |
+| P04 RAG | [检索与基线](docs/phases/P04_RAG-BASELINE.md) | [phase/04-rag-baseline](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/04-rag-baseline) |
+| P05 SFT | [QLoRA 训练](docs/phases/P05_SFT.md) | [phase/05-sft](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/05-sft) |
+| P06 GRPO | [强化学习](docs/phases/P06_GRPO.md) | [phase/06-grpo](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/06-grpo) |
+| P07 Experiments | [对照与消融](docs/phases/P07_EXPERIMENTS.md) | [phase/07-experiments](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/07-experiments) |
+| P08 Agent | [推理工作流](docs/phases/P08_AGENT.md) | [phase/08-agent](https://github.com/1998x-stack/Medical-Text2SQL-Lab/tree/phase/08-agent) |
+
+## Data environment
+
+8 SQLite domains / 35 tables / 152 fields: reg (master), op (outpatient), ip (inpatient), rx (pharmacy), lab (laboratory), fin (billing), fu (follow-up), dicts (business dictionary). Shared synthetic PID, audited cross-database references and controlled temporal/cardinality edge cases.
+
+- [All table and field definitions](docs/data/TABLE_DESIGN.md)
+- [Relationships and join semantics](docs/data/RELATIONSHIPS.md)
+- [Synthetic generation and counterfactual fixtures](docs/data/GENERATION_DESIGN.md)
+- [31 proposed task families](docs/data/QUESTION_CATALOG.md)
+- [Split isolation and oracle](docs/data/SPLIT_AND_ORACLE.md)
+
+## Training and evaluation
+
+- [Reward specification](docs/training/REWARD_SPEC.md)
+- [Prompt and completion contract](docs/training/PROMPT_CONTRACT.md)
+- [GPU training runbook](docs/training/RUNBOOK.md)
+- [Metrics and failure runbook](docs/training/OBSERVABILITY.md)
+- [Experiment matrix](docs/EXPERIMENT_MATRIX.md)
+- [Deployment and safety gates](docs/agent/DEPLOYMENT.md)
+
+## Repository organization
+
+```text
+README.md
+AGENTS.md
+docs/
+  ARCHITECTURE.md
+  ROADMAP.md
+  EXPERIMENT_MATRIX.md
+  phases/     # nine cumulative phase specifications
+  data/       # schema, join contracts, generation, task catalog, split
+  training/   # reward, prompt, GPU runbook, observability
+  agent/      # deployment
+```
+
+The planned implementation package layout is described in [architecture](docs/ARCHITECTURE.md). No empty source folders are presented as working code.
 
 ## Getting started
 
-从 [工程契约](docs/phases/P00_FOUNDATION.md) 和 [路线图](docs/ROADMAP.md) 开始。开发规范见 [AGENTS.md](AGENTS.md)。每个阶段独立分支保存累积设计快照，最终 main 指向最新设计。代码与运行证据将在相应实施任务中提交；此文档版本不提供可运行训练命令的保证。
+```bash
+git clone https://github.com/1998x-stack/Medical-Text2SQL-Lab.git
+cd Medical-Text2SQL-Lab
+git switch phase/01-database
+# inspect the historical schema design, then return to the full design
+git switch main
+```
 
-## Status
+Read [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md) and [AGENTS.md](AGENTS.md). Use phase gates before implementing each subsystem. Training commands in the runbook are proposed interfaces, not runnable in this documentation-only repository.
 
-P00–P08 是研发路线，不是九个已经运行的系统版本。前序本地复现曾实现合成数据库、词法检索、执行器和有限动作 CPU 实验；这些结果尚未作为可核验代码和工件导入本仓库。真实 GPU SFT/GRPO 和生产 Agent 未验证。
+## Evidence and limitations
+
+The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. Those artifacts are not yet imported here. The 31-family/155-task scale is only a smoke target; no measured LLM accuracy, comparative RL results, GPU throughput, production security certification or CI pass is claimed.
+
+All future experiment reports must identify immutable data and model revisions, raw predictions, evaluation protocol, actual commands and resource cost. Never confuse oracle integrity with model accuracy.
+
+## Contributions
+
+Follow AGENTS.md and phase-specific gates. Preserve historical branches, avoid force pushes, use reviewable changes and record evidence for implementation status separately from design completeness.
