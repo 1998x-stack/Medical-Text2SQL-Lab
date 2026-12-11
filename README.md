@@ -4,7 +4,7 @@
 
 面向企业医疗数据分析的中文 Text2SQL 研究工程。目标不是简单生成 SQL，而是把规则化合成数据、可验证训练任务、可靠执行反馈、领域模型训练与受控 Agent 连接成完整研发闭环。
 
-**Release scope:** P00–P08 设计文档齐全，P00/P01 Python 工程与合成数据库实现已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P02–P08 实施、GPU 训练及生产部署仍待完成。
+**Release scope:** P00–P08 设计文档齐全，P00–P03 Python 工程、合成数据库、数据工厂与本地执行奖励实现已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P04–P08 实施、GPU 训练及生产部署仍待完成。
 
 ## Architecture
 
@@ -49,7 +49,7 @@ Each phase is a cumulative documentation snapshot, not a claim of implementation
 - [All table and field definitions](docs/data/TABLE_DESIGN.md)
 - [Relationships and join semantics](docs/data/RELATIONSHIPS.md)
 - [Synthetic generation and counterfactual fixtures](docs/data/GENERATION_DESIGN.md)
-- [31 proposed task families](docs/data/QUESTION_CATALOG.md)
+- [31 implemented task families](docs/data/QUESTION_CATALOG.md)
 - [Split isolation and oracle](docs/data/SPLIT_AND_ORACLE.md)
 
 ## Training and evaluation
@@ -76,7 +76,7 @@ docs/
   agent/      # deployment
 ```
 
-Current implementation: `medsql/config.py`, `medsql/provenance.py`, `medsql/data/`, `database/ddl/`, `configs/data/`, `tests/`. See [P00](docs/implementation/P00.md) and [P01](docs/implementation/P01.md). Remaining package layout is planned.
+Current implementation: `medsql/config.py`, `medsql/provenance.py`, `medsql/data/`, `database/ddl/`, `configs/data/`, `tests/`. See [P00](docs/implementation/P00.md) and [P01](docs/implementation/P01.md). See [P02](docs/implementation/P02.md) and [P03](docs/implementation/P03.md) for implemented dataset, DeepSeek Flash optional augmentation and verifier. Remaining package layout is planned.
 
 ## Getting started
 
@@ -96,9 +96,13 @@ python -m medsql.data.generate --config configs/data/smoke.json --output runs/sm
 python -m medsql.data.audit --db runs/smoke
 ```
 
+## Dataset and verifier
+
+Generate four distinct-seed snapshots using copies of the smoke config, then follow [P02](docs/implementation/P02.md) to build split-isolated tasks and [P03](docs/implementation/P03.md) for reward preflight. The default is offline. Optional `.env.example` config enables DeepSeek Flash only for synthetic training question proposals, never real schemas, SQL results or held-out questions. No live API or GPU run is claimed.
+
 ## Evidence and limitations
 
-The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. The repository implementation is a new registry-based version, not a byte-identical import of that prototype. Generated snapshots are excluded from Git. The 31-family/155-task scale is only a smoke target; no measured LLM accuracy, comparative RL results, GPU throughput, production security certification or CI pass is claimed.
+The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. The repository implementation is a new registry-based version, not a byte-identical import of that prototype. Generated snapshots are excluded from Git. The implemented 31-family/155-answerable-task scale plus 3 abstention tasks is only a smoke benchmark; no measured LLM accuracy, comparative RL results, GPU throughput, production security certification or CI pass is claimed.
 
 All future experiment reports must identify immutable data and model revisions, raw predictions, evaluation protocol, actual commands and resource cost. Never confuse oracle integrity with model accuracy.
 

@@ -87,9 +87,10 @@ def populate(root, cfg):
             for src in ("HIS","EMR"):
                 add("reg.pat_id_map",None,p,src,f"{src}-{i:07}")
             ro=rng["op"]
-            chronic=i==1 or ro.random()<.36
+            chronic=i in (1,2) or ro.random()<.36
             visits=sorted(day(ro) for _ in range(ro.randint(2,7)))
             if i==1: visits=[date(2024,12,31),date(2025,1,1),date(2025,1,29),date(2025,1,30)]
+            if i==2: visits=[date(2025,1,1),date(2025,1,31)]
             conditions=["I10","J06","E78"]+(["O24"] if sex=="F" else [])
             first_dm=None
             for j,d in enumerate(visits):
@@ -105,6 +106,8 @@ def populate(root, cfg):
                 if i==1:
                     # day 0, 1, 29, 30: final boundary plus cancellation/missing dispensing.
                     rx(p,vid,d,"MET",["COMPLETED","CANCELLED",None,"COMPLETED"][j])
+                elif i==2:
+                    if j==1: rx(p,vid,d,"MET","COMPLETED")
                 elif rr.random()<.48 or (chronic and rr.random()<.65):
                     rx(p,vid,d,"MET" if chronic and rr.random()<.7 else rr.choice(["ARB","STA","AMX"]),rr.choices(["COMPLETED","CANCELLED",None],[.86,.04,.10])[0])
                 rl=rng["lab"]
@@ -127,6 +130,11 @@ def populate(root, cfg):
                 add("ip.zy_bed",aid,f"W{k}",ri.randint(1,30))
                 if i==1 or ri.random()<.32: add("ip.zy_proc",None,aid,"PROC-A",start+timedelta(days=1))
                 bill(p,None,aid,end,round(rng["fin"].uniform(1800,18000),2),"IP")
+                if i==1:
+                    second=end+timedelta(days=5)
+                    a2=add("ip.zy_ry",None,p,second,second+timedelta(days=2),DEPTS[k][0],"DISCHARGED")
+                    add("ip.zy_zd",None,a2,p,"E11",1)
+                    add("ip.zy_bed",a2,f"W{k}",1)
             # Enrollment follows an observed qualifying diagnosis, not a random unrelated condition.
             if chronic:
                 start=first_dm
@@ -147,7 +155,7 @@ def generate(output, cfg):
         populate(work,cfg)
         report=audit(work)
         if not report["passed"]: raise RuntimeError("Synthetic snapshot failed audit: "+str(report["failures"]))
-        manifest={"synthetic":True,"schema_version":cfg.schema_version,"generator_version":"0.2.0","config":cfg.as_dict(),"schema_sha256":digest(REGISTRY),"snapshot_id":digest({"schema":digest(REGISTRY),"config":cfg.as_dict(),"data":report["canonical_sha256"]}),"sqlite_version":sqlite3.sqlite_version,"row_count":report["row_count"],"table_count":report["table_count"],"files":report["files"],"canonical_sha256":report["canonical_sha256"],"audit_passed":True}
+        manifest={"synthetic":True,"schema_version":cfg.schema_version,"generator_version":"0.3.0","config":cfg.as_dict(),"schema_sha256":digest(REGISTRY),"snapshot_id":digest({"schema":digest(REGISTRY),"config":cfg.as_dict(),"data":report["canonical_sha256"]}),"sqlite_version":sqlite3.sqlite_version,"row_count":report["row_count"],"table_count":report["table_count"],"files":report["files"],"canonical_sha256":report["canonical_sha256"],"audit_passed":True}
         write_json(work/"manifest.json",manifest)
         write_json(work/"catalog.json",REGISTRY)
         write_json(work/"audit.json",report)
