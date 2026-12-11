@@ -49,3 +49,33 @@ jobs:
             runs/ci-smoke/retrieval-*.json
             runs/ci-smoke/fixture-eval.json
             runs/ci-smoke/fixture/manifest.json
+      - name: Export train-only SFT samples
+        run: python -m medsql.training.dataset --dataset runs/ci-smoke/dataset --output runs/ci-smoke/sft --mode B0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p05-export-evidence
+          path: runs/ci-smoke/sft/manifest.json
+  sft-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-sft.txt
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+      - run: pip install -r requirements-sft.txt
+      - run: python -m medsql.training.smoke --output runs/tiny-sft
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p05-tiny-sft-evidence
+          path: |
+            runs/tiny-sft/summary.json
+            runs/tiny-sft/*/summary.json
+            runs/tiny-sft/*/metrics.jsonl
