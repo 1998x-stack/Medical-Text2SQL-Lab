@@ -34,3 +34,18 @@ jobs:
             runs/ci-smoke/summary.json
             runs/ci-smoke/*-preflight.json
             runs/ci-smoke/dataset/manifest.json
+      - name: P04 retrieval diagnostics (validation and test)
+        run: |
+          python -m medsql.evals.retrieval --dataset runs/ci-smoke/dataset --split validation --output runs/ci-smoke/retrieval-val.json
+          python -m medsql.evals.retrieval --dataset runs/ci-smoke/dataset --split test --output runs/ci-smoke/retrieval-test.json
+      - name: Offline negative-control provider
+        run: |
+          python -m medsql.evals.predict --dataset runs/ci-smoke/dataset --split validation --mode B3 --provider fixture --output runs/ci-smoke/fixture
+          python -m medsql.evals.evaluate --dataset runs/ci-smoke/dataset --predictions runs/ci-smoke/fixture --db runs/ci-smoke/eval-a --db runs/ci-smoke/eval-b --output runs/ci-smoke/fixture-eval.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p04-offline-evidence
+          path: |
+            runs/ci-smoke/retrieval-*.json
+            runs/ci-smoke/fixture-eval.json
+            runs/ci-smoke/fixture/manifest.json

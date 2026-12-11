@@ -1,0 +1,5 @@
+# Optional local-only inference; CPU tests do not require these.
+# Install a hardware-appropriate torch build; actual GPU environment not verified.
+torch>=2.4,<3
+transformers>=4.46,<5
+accelerate>=1,<2

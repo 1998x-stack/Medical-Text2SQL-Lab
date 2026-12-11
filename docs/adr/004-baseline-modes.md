@@ -1,0 +1,3 @@
+# ADR 004 — baseline mode names and external API boundary
+
+Accepted for P04 implementation. Historical design branches remain unchanged. B0 full schema, B1 routed retrieval, B2 graph, B3 graph+train examples; no oracle-schema mode exposed. Explicit separate API switch for synthetic baseline, disabled by default; synthetic held-out public questions and schema may be sent only when the operator opts in, not private gold or real data. P02 paraphrase switch remains independent. No implicit external use. Prefer local provider for private deployment. Feature-hashed vectors are a CPU control, not learned embeddings. Retrieval diagnostics and fixture output must not be promoted as LLM accuracy.

@@ -4,7 +4,7 @@
 
 面向企业医疗数据分析的中文 Text2SQL 研究工程。目标不是简单生成 SQL，而是把规则化合成数据、可验证训练任务、可靠执行反馈、领域模型训练与受控 Agent 连接成完整研发闭环。
 
-**Release scope:** P00–P08 设计文档齐全，P00–P03 Python 工程、合成数据库、数据工厂与本地执行奖励实现已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P04–P08 实施、GPU 训练及生产部署仍待完成。
+**Release scope:** P00–P08 设计文档齐全，P00–P04 Python 工程、合成数据库、数据工厂、执行奖励与 Schema RAG 基线框架已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P05–P08 实施、GPU 训练及生产部署仍待完成。
 
 ## Architecture
 
@@ -76,7 +76,7 @@ docs/
   agent/      # deployment
 ```
 
-Current implementation: `medsql/config.py`, `medsql/provenance.py`, `medsql/data/`, `database/ddl/`, `configs/data/`, `tests/`. See [P00](docs/implementation/P00.md) and [P01](docs/implementation/P01.md). See [P02](docs/implementation/P02.md) and [P03](docs/implementation/P03.md) for implemented dataset, DeepSeek Flash optional augmentation and verifier. Remaining package layout is planned.
+Current implementation: `medsql/config.py`, `medsql/provenance.py`, `medsql/data/`, `database/ddl/`, `configs/data/`, `tests/`. See [P00](docs/implementation/P00.md) and [P01](docs/implementation/P01.md). See [P02](docs/implementation/P02.md) and [P03](docs/implementation/P03.md) for implemented dataset, DeepSeek Flash optional augmentation and verifier. See [P04](docs/implementation/P04.md) for retrieval, providers and blind evaluation. Real model inference remains unverified.
 
 ## Getting started
 
@@ -98,7 +98,11 @@ python -m medsql.data.audit --db runs/smoke
 
 ## Dataset and verifier
 
-Run `python -m medsql.dataset.bootstrap --output runs/smoke-all --patients 200` to generate four distinct-seed snapshots, build tasks and execute all reward preflight checks in one command. Alternatively follow [P02](docs/implementation/P02.md) to build split-isolated tasks and [P03](docs/implementation/P03.md) for reward preflight. The default is offline. Optional `.env.example` config enables DeepSeek Flash only for synthetic training question proposals, never real schemas, SQL results or held-out questions. No live API or GPU run is claimed.
+Run `python -m medsql.dataset.bootstrap --output runs/smoke-all --patients 200` to generate four distinct-seed snapshots, build tasks and execute all reward preflight checks in one command. Alternatively follow [P02](docs/implementation/P02.md) to build split-isolated tasks and [P03](docs/implementation/P03.md) for reward preflight. The default is offline. Optional `.env.example` has separate switches for training-question proposals and synthetic benchmark inference. Baseline may send public synthetic validation/test questions and curated schema only with explicit opt-in; never held-out gold/results or real data. No live API or GPU run is claimed.
+
+## Schema RAG and baseline
+
+See [P04 implementation](docs/implementation/P04.md) for B0–B3 retrieval diagnostics, optional DeepSeek Flash and local Qwen-compatible provider, separate prediction/evaluation commands and evidence boundaries. CI fixture is not LLM accuracy.
 
 ## Evidence and limitations
 
