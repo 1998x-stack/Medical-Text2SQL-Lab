@@ -1,0 +1,18 @@
+{
+  "seed": 2026,
+  "steps": 100,
+  "group_size": 8,
+  "updates_per_group": 2,
+  "max_length": 8192,
+  "max_completion": 512,
+  "temperature": 0.8,
+  "lr": 0.000005,
+  "warmup_ratio": 0.03,
+  "beta": 0.01,
+  "clip_epsilon": 0.2,
+  "advantage_epsilon": 0.000001,
+  "shaped": true,
+  "quantization": "nf4",
+  "gradient_checkpointing": false,
+  "checkpoint_every": 25
+}
