@@ -1,0 +1,3 @@
+# ADR 006 — single-device explicit GRPO
+
+P06 adopts explicit response-mean clipped GRPO with population std, sampled k3 reference KL, temperature-consistent full softmax sampling, and dropout disabled. The fixed SFT reference is loaded separately; no reference-free approximation. Zero-variance groups are skipped (including KL-only) and invalid reward groups abort the run; no fake zero reward. Fixed attempted group budget with actual optimizer-update accounting, not full DAPO. CPU controlled-token fixture is explicitly not model quality evidence. GPU/distributed execution remains unverified. Historical design branches are unchanged.

@@ -79,3 +79,14 @@ jobs:
             runs/tiny-sft/summary.json
             runs/tiny-sft/*/summary.json
             runs/tiny-sft/*/metrics.jsonl
+      - name: GRPO numerical reference
+        run: python -m medsql.training.loss_smoke
+      - name: GRPO real policy update and resume
+        run: python -m medsql.training.grpo_smoke --output runs/tiny-grpo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p06-tiny-grpo-evidence
+          path: |
+            runs/tiny-grpo/summary.json
+            runs/tiny-grpo/*/summary.json
+            runs/tiny-grpo/*/metrics.jsonl

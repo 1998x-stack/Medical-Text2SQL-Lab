@@ -4,7 +4,7 @@
 
 面向企业医疗数据分析的中文 Text2SQL 研究工程。目标不是简单生成 SQL，而是把规则化合成数据、可验证训练任务、可靠执行反馈、领域模型训练与受控 Agent 连接成完整研发闭环。
 
-**Release scope:** P00–P08 设计文档齐全，P00–P05 Python 工程、合成数据库、数据工厂、执行奖励、Schema RAG 与 SFT/QLoRA 训练框架已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P06–P08 实施、真实预训练模型 GPU 训练及生产部署仍待完成。
+**Release scope:** P00–P08 设计文档齐全，P00–P06 Python 工程、合成数据库、数据工厂、执行奖励、Schema RAG、SFT/QLoRA 与 GRPO 训练框架已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P07–P08 实施、真实预训练模型 GPU 训练及生产部署仍待完成。
 
 ## Architecture
 
@@ -88,7 +88,7 @@ git switch phase/01-database
 git switch main
 ```
 
-Read [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md) and [AGENTS.md](AGENTS.md). Use phase gates before implementing each subsystem. P05 local SFT commands are implemented; P06+ training commands remain proposed interfaces. Current data pipeline can be run using Python 3.10+ with no runtime dependencies:
+Read [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md) and [AGENTS.md](AGENTS.md). Use phase gates before implementing each subsystem. P05 SFT and P06 GRPO commands are implemented; see implementation docs for actual supported paths and gates. Current data pipeline can be run using Python 3.10+ with no runtime dependencies:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -107,6 +107,10 @@ See [P04 implementation](docs/implementation/P04.md) for B0–B3 retrieval diagn
 ## SFT / QLoRA
 
 See [P05 implementation](docs/implementation/P05.md): train-only export, exact chat-template completion masking, single-device LoRA/NF4, optimizer/scheduler/RNG checkpoints, local adapter inference and paired Base/SFT evaluation. CPU tiny-model integration is not pretrained model accuracy or GPU verification. See [ADR 005](docs/adr/005-sft-engine.md).
+
+## GRPO / RLVR
+
+See [P06 implementation](docs/implementation/P06.md) for autoregressive rollout, execution reward, group advantage, clipped loss, frozen SFT reference, checkpoint resume and paired SFT/GRPO evaluation. CPU controlled-vocabulary fixture verifies training mechanics only. Real GPU and pretrained model accuracy remain unverified. [ADR 006](docs/adr/006-grpo-engine.md).
 
 ## Evidence and limitations
 
