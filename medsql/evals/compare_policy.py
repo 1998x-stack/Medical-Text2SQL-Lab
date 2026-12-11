@@ -7,7 +7,7 @@ from medsql.provenance import write_json
 
 def compare(sft,grpo,sft_checkpoint,grpo_checkpoint):
     a=verify(sft_checkpoint); b=verify(grpo_checkpoint)
-    if b["identity"].get("sft_checkpoint_id")!=a["checkpoint_id"] or b["identity"].get("algorithm")!="grpo-response-mean-v1": raise ValueError("wrong policy lineage")
+    if b["identity"].get("sft_checkpoint_id")!=a["checkpoint_id"] or b["identity"].get("algorithm") not in {"grpo-response-mean-v1","p07-grpo","p07-dr-grpo","p07-dapo-bounded","p07-reinforce-plus-plus"}: raise ValueError("wrong policy lineage")
     if not sft["eligible_model_benchmark"] or not grpo["eligible_model_benchmark"]: raise ValueError("require valid full model benchmarks")
     if any(sft[k]!=grpo[k] for k in ("dataset_id","split","mode","top_tables")): raise ValueError("context mismatch")
     x=sft["generation_config"]; y=grpo["generation_config"]

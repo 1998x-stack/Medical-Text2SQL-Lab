@@ -4,7 +4,7 @@
 
 面向企业医疗数据分析的中文 Text2SQL 研究工程。目标不是简单生成 SQL，而是把规则化合成数据、可验证训练任务、可靠执行反馈、领域模型训练与受控 Agent 连接成完整研发闭环。
 
-**Release scope:** P00–P08 设计文档齐全，P00–P06 Python 工程、合成数据库、数据工厂、执行奖励、Schema RAG、SFT/QLoRA 与 GRPO 训练框架已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P07–P08 实施、真实预训练模型 GPU 训练及生产部署仍待完成。
+**Release scope:** P00–P08 设计文档齐全，P00–P07 Python 工程、合成数据库、数据工厂、执行奖励、Schema RAG、SFT/QLoRA 与 GRPO 训练框架已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P08 实施、真实预训练模型 GPU 训练及生产部署仍待完成。
 
 ## Architecture
 
@@ -111,6 +111,10 @@ See [P05 implementation](docs/implementation/P05.md): train-only export, exact c
 ## GRPO / RLVR
 
 See [P06 implementation](docs/implementation/P06.md) for autoregressive rollout, execution reward, group advantage, clipped loss, frozen SFT reference, checkpoint resume and paired SFT/GRPO evaluation. CPU controlled-vocabulary fixture verifies training mechanics only. Real GPU and pretrained model accuracy remain unverified. [ADR 006](docs/adr/006-grpo-engine.md).
+
+## Controlled algorithm experiments
+
+See [P07 implementation](docs/implementation/P07.md) and [ADR 007](docs/adr/007-algorithm-experiments.md): GRPO, Dr.GRPO, bounded DAPO and REINFORCE++ single-device adaptations; experiment plans, actual cost accounting and paired evaluation. CPU fixture is not comparative LLM performance.
 
 ## Evidence and limitations
 

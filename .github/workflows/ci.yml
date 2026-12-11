@@ -90,3 +90,18 @@ jobs:
             runs/tiny-grpo/summary.json
             runs/tiny-grpo/*/summary.json
             runs/tiny-grpo/*/metrics.jsonl
+      - name: P07 numerical checks and real variant updates
+        run: python -m medsql.training.variant_smoke --fixture runs/tiny-grpo --output runs/tiny-variants
+      - name: P07 plan and cost comparison
+        run: |
+          python -m medsql.training.plan_experiments --base-config configs/experiments/grpo.json --output runs/p07-plan
+          python -m medsql.evals.experiment_report --run runs/tiny-variants/grpo --run runs/tiny-variants/dr-grpo --run runs/tiny-variants/dapo-bounded --run runs/tiny-variants/reinforce-plus-plus --output runs/tiny-variants/costs.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p07-variant-evidence
+          path: |
+            runs/tiny-variants/summary.json
+            runs/tiny-variants/costs.json
+            runs/tiny-variants/*/metrics.jsonl
+            runs/tiny-variants/*/summary.json
+            runs/p07-plan/manifest.json

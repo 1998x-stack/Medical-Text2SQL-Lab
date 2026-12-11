@@ -11,7 +11,7 @@ ALGORITHMS=("grpo","dr-grpo","dapo-bounded","reinforce-plus-plus")
 class ExperimentConfig(GRPOConfig):
     algorithm:str="grpo"
     groups_per_batch:int=2
-    attempts_per_batch:int=4
+    attempts_per_batch:int=2
     clip_high:float=.28
     overlong_buffer:int=64
     overlong_penalty:float=1.
