@@ -98,11 +98,11 @@ python -m medsql.data.audit --db runs/smoke
 
 ## Dataset and verifier
 
-Generate four distinct-seed snapshots using copies of the smoke config, then follow [P02](docs/implementation/P02.md) to build split-isolated tasks and [P03](docs/implementation/P03.md) for reward preflight. The default is offline. Optional `.env.example` config enables DeepSeek Flash only for synthetic training question proposals, never real schemas, SQL results or held-out questions. No live API or GPU run is claimed.
+Run `python -m medsql.dataset.bootstrap --output runs/smoke-all --patients 200` to generate four distinct-seed snapshots, build tasks and execute all reward preflight checks in one command. Alternatively follow [P02](docs/implementation/P02.md) to build split-isolated tasks and [P03](docs/implementation/P03.md) for reward preflight. The default is offline. Optional `.env.example` config enables DeepSeek Flash only for synthetic training question proposals, never real schemas, SQL results or held-out questions. No live API or GPU run is claimed.
 
 ## Evidence and limitations
 
-The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. The repository implementation is a new registry-based version, not a byte-identical import of that prototype. Generated snapshots are excluded from Git. The implemented 31-family/155-answerable-task scale plus 3 abstention tasks is only a smoke benchmark; no measured LLM accuracy, comparative RL results, GPU throughput, production security certification or CI pass is claimed.
+The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. The repository implementation is a new registry-based version, not a byte-identical import of that prototype. Generated snapshots are excluded from Git. The implemented 31-family/155-answerable-task scale plus 3 abstention tasks is only a smoke benchmark; no measured LLM accuracy, comparative RL results, GPU throughput, or production security certification is claimed. CI evidence is available in Actions; the full smoke workflow publishes a small synthetic summary and preflight reports.
 
 All future experiment reports must identify immutable data and model revisions, raw predictions, evaluation protocol, actual commands and resource cost. Never confuse oracle integrity with model accuracy.
 

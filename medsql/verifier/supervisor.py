@@ -27,6 +27,12 @@ class Verifier:
             if m["snapshot_id"] in self.worlds: raise ValueError("duplicate snapshot")
             self.worlds[m["snapshot_id"]]=root
 
+    def healthy(self,snapshot_ids):
+        try:
+            return all(sid in self.worlds and verify_snapshot(self.worlds[sid])[1]['snapshot_id']==sid for sid in snapshot_ids)
+        except Exception:
+            return False
+
     def execute(self,snapshot_id,sql,allowed=None):
         if snapshot_id not in self.worlds: return {"status":"INFRA_ERROR","detail":"unknown_snapshot"}
         if not precheck(sql): return {"status":"POLICY"}

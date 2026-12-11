@@ -16,3 +16,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m unittest discover -s tests -v
       - run: python -m compileall -q medsql
+  full-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m medsql.dataset.bootstrap --output runs/ci-smoke --patients 200
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p02-p03-smoke-evidence
+          path: |
+            runs/ci-smoke/summary.json
+            runs/ci-smoke/*-preflight.json
+            runs/ci-smoke/dataset/manifest.json

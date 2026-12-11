@@ -39,19 +39,24 @@ def score(task,completion,verifier,shaped=True):
         elif gold or not task.get("reason"): return invalid("ORACLE_ERROR")
     except Exception:
         return invalid("ORACLE_ERROR")
+    if answerability=='answerable' and not verifier.healthy(task['snapshot_ids']): return invalid('INFRA_ERROR')
     try: obj=parse(completion)
     except (ValueError,TypeError): return candidate_error("FORMAT",0.0 if not shaped else -0.2)
     if answerability=="unanswerable":
         exact=obj["status"]=="unanswerable" and obj["reason"]==task["reason"]
         return {"valid":True,"reward":3.0 if exact else 0.0,"status":"ABSTENTION","exact":exact,"components":{"execution":0.0,"abstention":3.0 if exact else 0.0}}
     if obj["status"]!="sql": return candidate_error("INCORRECT_ABSTENTION",0.0)
-    sql=obj["sql"]; matches=[]; reads=set()
+    sql=obj["sql"]; matches=[]; reads=set(); candidate_failure=None
     for sid,ref in gold.items():
         result=verifier.execute(sid,sql)
         status=result["status"]
         if status=="INFRA_ERROR": return invalid("INFRA_ERROR")
-        if status!="OK": return candidate_error(status,-0.2 if shaped and status=="POLICY" else 0.0)
+        if status!="OK":
+            candidate_failure=candidate_failure or status
+            continue
         matches.append(compare(result,ref,task["shape"])); reads.update(result.get("tables",[]))
+    if candidate_failure:
+        return candidate_error(candidate_failure,-0.2 if shaped and candidate_failure=="POLICY" else 0.0)
     exact=all(x["exact"] for x in matches)
     partial=sum(x["partial"] for x in matches)/len(matches)
     components={"execution":3.0*exact,"partial":0.10*(not exact)*partial,"format":0.05,"syntax_execution":0.10,"schema":0.08*jaccard(reads,task["required_tables"]),"ngram":0.04*jaccard(bigrams(sql),bigrams(task["gold_sql"]))}
