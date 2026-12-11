@@ -1,0 +1,16 @@
+{
+  "seed": 2026,
+  "steps": 100,
+  "batch_size": 1,
+  "accumulation": 4,
+  "max_length": 8192,
+  "max_completion": 1024,
+  "lr": 0.0002,
+  "warmup_ratio": 0.03,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "quantization": "nf4",
+  "checkpoint_every": 25,
+  "gradient_checkpointing": true
+}
