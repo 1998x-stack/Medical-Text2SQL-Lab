@@ -1,0 +1,681 @@
+[
+  {
+    "id": "REG01",
+    "family_id": "REG01",
+    "split": "train",
+    "difficulty": 1,
+    "question": "统计{city}的去重患者人数。",
+    "sql": "SELECT COUNT(*) FROM reg.pat_mst WHERE city=:city",
+    "shape": "scalar_int",
+    "params": {
+      "city": [
+        "上海",
+        "杭州",
+        "南京",
+        "苏州",
+        "北京"
+      ]
+    },
+    "tables": [
+      "reg.pat_mst"
+    ]
+  },
+  {
+    "id": "REG02",
+    "family_id": "REG02",
+    "split": "train",
+    "difficulty": 2,
+    "question": "统计{city}各参保类型的患者人数。",
+    "sql": "SELECT i.insurance_type,COUNT(*) FROM reg.pat_mst p JOIN reg.pat_ins i USING(pid) WHERE p.city=:city GROUP BY i.insurance_type",
+    "shape": "rows",
+    "params": {
+      "city": [
+        "上海",
+        "杭州",
+        "南京",
+        "苏州",
+        "北京"
+      ]
+    },
+    "tables": [
+      "reg.pat_mst",
+      "reg.pat_ins"
+    ]
+  },
+  {
+    "id": "REG03",
+    "family_id": "REG03",
+    "split": "validation",
+    "difficulty": 3,
+    "question": "截至{asof}，按10岁一档统计患者年龄分布（周岁，下取整）。",
+    "sql": "WITH a AS (SELECT CAST(strftime('%Y',:asof) AS INTEGER)-CAST(strftime('%Y',birth_date) AS INTEGER)-(strftime('%m-%d',:asof)<strftime('%m-%d',birth_date)) age FROM reg.pat_mst WHERE birth_date<=:asof) SELECT age/10*10,COUNT(*) FROM a GROUP BY age/10",
+    "shape": "rows",
+    "params": {
+      "asof": [
+        "2024-01-01",
+        "2024-04-01",
+        "2024-07-01",
+        "2025-01-01",
+        "2025-12-31"
+      ]
+    },
+    "tables": [
+      "reg.pat_mst"
+    ]
+  },
+  {
+    "id": "OP01",
+    "family_id": "OP01",
+    "split": "train",
+    "difficulty": 1,
+    "question": "统计{year}年门诊就诊人次。",
+    "sql": "SELECT COUNT(*) FROM op.mz_jz WHERE substr(visit_dt,1,4)=:year",
+    "shape": "scalar_int",
+    "params": {
+      "year": [
+        "2024",
+        "2025",
+        "2023",
+        "2026",
+        "2022"
+      ]
+    },
+    "tables": [
+      "op.mz_jz"
+    ]
+  },
+  {
+    "id": "OP02",
+    "family_id": "OP02",
+    "split": "train",
+    "difficulty": 2,
+    "question": "统计{year}年各科室每月门诊人次（仅有就诊的月份）。",
+    "sql": "SELECT d.dept_name,substr(v.visit_dt,1,7),COUNT(*) FROM op.mz_jz v JOIN op.dept_dim d USING(dept_code) WHERE substr(v.visit_dt,1,4)=:year GROUP BY d.dept_code,substr(v.visit_dt,1,7)",
+    "shape": "rows",
+    "params": {
+      "year": [
+        "2024",
+        "2025",
+        "2023",
+        "2026",
+        "2022"
+      ]
+    },
+    "tables": [
+      "op.mz_jz",
+      "op.dept_dim"
+    ]
+  },
+  {
+    "id": "OP03",
+    "family_id": "OP03",
+    "split": "test",
+    "difficulty": 3,
+    "question": "按门诊接诊人次降序、医生编号升序列出前{n}名医生（含医生编号和接诊次数）。",
+    "sql": "SELECT d.doctor_id,COUNT(*) n FROM op.mz_jz v JOIN op.doc_dim d USING(doctor_id) GROUP BY d.doctor_id ORDER BY n DESC,d.doctor_id LIMIT :n",
+    "shape": "ordered",
+    "params": {
+      "n": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "tables": [
+      "op.mz_jz",
+      "op.doc_dim"
+    ]
+  },
+  {
+    "id": "OP04",
+    "family_id": "OP04",
+    "split": "train",
+    "difficulty": 4,
+    "question": "统计门诊诊断为编码{code}的去重患者人数。",
+    "sql": "SELECT COUNT(DISTINCT z.pid) FROM op.mz_zd z JOIN dicts.diag_dim d USING(diag_code) WHERE d.diag_code=:code",
+    "shape": "scalar_int",
+    "params": {
+      "code": [
+        "E11",
+        "E10",
+        "I10",
+        "J06",
+        "E78"
+      ]
+    },
+    "tables": [
+      "op.mz_zd",
+      "dicts.diag_dim"
+    ]
+  },
+  {
+    "id": "OP05",
+    "family_id": "OP05",
+    "split": "train",
+    "difficulty": 5,
+    "question": "统计门诊就诊次数至少{n}次的患者人数。",
+    "sql": "SELECT COUNT(*) FROM (SELECT pid FROM op.mz_jz GROUP BY pid HAVING COUNT(*)>=:n)",
+    "shape": "scalar_int",
+    "params": {
+      "n": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "tables": [
+      "op.mz_jz"
+    ]
+  },
+  {
+    "id": "IP01",
+    "family_id": "IP01",
+    "split": "train",
+    "difficulty": 2,
+    "question": "按病区统计{year}年入院的住院人次（只列有记录病区）。",
+    "sql": "SELECT b.ward_code,COUNT(*) FROM ip.zy_ry a JOIN ip.zy_bed b USING(admission_id) WHERE substr(a.admit_dt,1,4)=:year GROUP BY b.ward_code",
+    "shape": "rows",
+    "params": {
+      "year": [
+        "2024",
+        "2025",
+        "2023",
+        "2026",
+        "2022"
+      ]
+    },
+    "tables": [
+      "ip.zy_ry",
+      "ip.zy_bed"
+    ]
+  },
+  {
+    "id": "IP02",
+    "family_id": "IP02",
+    "split": "validation",
+    "difficulty": 3,
+    "question": "统计{year}年出院的平均住院天数（按住院人次，保留两位小数，无记录返回NULL）。",
+    "sql": "SELECT ROUND(AVG(julianday(discharge_dt)-julianday(admit_dt)),2) FROM ip.zy_ry WHERE discharge_status='DISCHARGED' AND substr(discharge_dt,1,4)=:year",
+    "shape": "scalar_real",
+    "params": {
+      "year": [
+        "2024",
+        "2025",
+        "2023",
+        "2026",
+        "2022"
+      ]
+    },
+    "tables": [
+      "ip.zy_ry"
+    ]
+  },
+  {
+    "id": "IP03",
+    "family_id": "IP03",
+    "split": "train",
+    "difficulty": 4,
+    "question": "统计疾病组{group}中各主诊断编码对应的住院人次。",
+    "sql": "SELECT d.diag_code,COUNT(DISTINCT z.admission_id) FROM ip.zy_zd z JOIN dicts.diag_dim d USING(diag_code) WHERE z.primary_flag=1 AND d.diag_group=:group GROUP BY d.diag_code",
+    "shape": "rows",
+    "params": {
+      "group": [
+        "DM",
+        "CVD",
+        "RESP",
+        "PREG",
+        "UNKNOWN"
+      ]
+    },
+    "tables": [
+      "ip.zy_zd",
+      "dicts.diag_dim"
+    ]
+  },
+  {
+    "id": "IP04",
+    "family_id": "IP04",
+    "split": "test",
+    "difficulty": 5,
+    "question": "统计出院后{days}天内（含当天、不含第{days}天）存在另一次入院的去重患者人数。",
+    "sql": "SELECT COUNT(DISTINCT a.pid) FROM ip.zy_ry a JOIN ip.zy_ry b ON a.pid=b.pid AND a.admission_id<>b.admission_id WHERE a.discharge_status='DISCHARGED' AND b.admit_dt>=a.discharge_dt AND b.admit_dt<date(a.discharge_dt,'+'||:days||' days')",
+    "shape": "scalar_int",
+    "params": {
+      "days": [
+        7,
+        14,
+        30,
+        60,
+        90
+      ]
+    },
+    "tables": [
+      "ip.zy_ry"
+    ]
+  },
+  {
+    "id": "RX01",
+    "family_id": "RX01",
+    "split": "train",
+    "difficulty": 1,
+    "question": "列出药品编码{code}的库存批次编号、数量和效期。",
+    "sql": "SELECT i.lot_id,i.stock_qty,i.expiry_date FROM rx.yp_inv i JOIN rx.yp_dim d USING(drug_code) WHERE d.drug_code=:code",
+    "shape": "rows",
+    "params": {
+      "code": [
+        "MET",
+        "INS",
+        "ARB",
+        "STA",
+        "AMX"
+      ]
+    },
+    "tables": [
+      "rx.yp_inv",
+      "rx.yp_dim"
+    ]
+  },
+  {
+    "id": "RX02",
+    "family_id": "RX02",
+    "split": "train",
+    "difficulty": 3,
+    "question": "统计药品分类{group}中各药品通用名的处方条目数。",
+    "sql": "SELECT d.generic_name,COUNT(*) FROM rx.rp_item i JOIN rx.yp_dim d USING(drug_code) WHERE d.drug_class=:group GROUP BY d.drug_code",
+    "shape": "rows",
+    "params": {
+      "group": [
+        "DM",
+        "CVD",
+        "ABX",
+        "UNKNOWN",
+        "OTHER"
+      ]
+    },
+    "tables": [
+      "rx.rp_item",
+      "rx.yp_dim"
+    ]
+  },
+  {
+    "id": "RX03",
+    "family_id": "RX03",
+    "split": "train",
+    "difficulty": 4,
+    "question": "统计药品编码{code}已开方但没有成功发药事件的处方条目数。",
+    "sql": "SELECT COUNT(*) FROM rx.rp_item i WHERE i.drug_code=:code AND NOT EXISTS(SELECT 1 FROM rx.rp_disp d WHERE d.item_id=i.item_id AND d.status='COMPLETED')",
+    "shape": "scalar_int",
+    "params": {
+      "code": [
+        "MET",
+        "INS",
+        "ARB",
+        "STA",
+        "AMX"
+      ]
+    },
+    "tables": [
+      "rx.rp_item",
+      "rx.rp_disp"
+    ]
+  },
+  {
+    "id": "RX04",
+    "family_id": "RX04",
+    "split": "train",
+    "difficulty": 5,
+    "question": "从{asof}起90天内到期（含当天、不含第90天）的库存按药品编码汇总库存数量。",
+    "sql": "SELECT drug_code,SUM(stock_qty) FROM rx.yp_inv WHERE expiry_date>=:asof AND expiry_date<date(:asof,'+90 days') GROUP BY drug_code",
+    "shape": "rows",
+    "params": {
+      "asof": [
+        "2025-12-01",
+        "2026-01-01",
+        "2026-04-01",
+        "2026-06-01",
+        "2026-12-01"
+      ]
+    },
+    "tables": [
+      "rx.yp_inv"
+    ]
+  },
+  {
+    "id": "LAB01",
+    "family_id": "LAB01",
+    "split": "train",
+    "difficulty": 2,
+    "question": "统计检验编码{code}的结果记录数。",
+    "sql": "SELECT COUNT(*) FROM lab.lab_res WHERE test_code=:code",
+    "shape": "scalar_int",
+    "params": {
+      "code": [
+        "HBA1C",
+        "GLU",
+        "LDL",
+        "CRP",
+        "UNKNOWN"
+      ]
+    },
+    "tables": [
+      "lab.lab_res"
+    ]
+  },
+  {
+    "id": "LAB02",
+    "family_id": "LAB02",
+    "split": "train",
+    "difficulty": 4,
+    "question": "统计检验编码{code}出现高于或低于模拟参考范围的去重患者人数。",
+    "sql": "SELECT COUNT(DISTINCT o.pid) FROM lab.lab_res r JOIN lab.lab_ord o USING(order_id) WHERE r.test_code=:code AND r.flag IN ('H','L')",
+    "shape": "scalar_int",
+    "params": {
+      "code": [
+        "HBA1C",
+        "GLU",
+        "LDL",
+        "CRP",
+        "UNKNOWN"
+      ]
+    },
+    "tables": [
+      "lab.lab_res",
+      "lab.lab_ord"
+    ]
+  },
+  {
+    "id": "LAB03",
+    "family_id": "LAB03",
+    "split": "validation",
+    "difficulty": 5,
+    "question": "截至{asof}，列出每个有空腹血糖结果的患者编号和最新结果值（同日取最大结果编号）。",
+    "sql": "WITH ranked AS (SELECT o.pid,r.result_num,ROW_NUMBER() OVER(PARTITION BY o.pid ORDER BY r.result_dt DESC,r.result_id DESC) rn FROM lab.lab_res r JOIN lab.lab_ord o USING(order_id) WHERE r.test_code='GLU' AND r.result_dt<=:asof) SELECT pid,result_num FROM ranked WHERE rn=1",
+    "shape": "rows",
+    "params": {
+      "asof": [
+        "2024-06-30",
+        "2024-12-31",
+        "2025-03-31",
+        "2025-06-30",
+        "2025-12-31"
+      ]
+    },
+    "tables": [
+      "lab.lab_res",
+      "lab.lab_ord"
+    ]
+  },
+  {
+    "id": "LAB04",
+    "family_id": "LAB04",
+    "split": "test",
+    "difficulty": 6,
+    "question": "统计检验编码{code}曾连续两次结果异常的去重患者数（按结果日期、编号排序）。",
+    "sql": "WITH x AS (SELECT o.pid,r.flag,LAG(r.flag) OVER(PARTITION BY o.pid ORDER BY r.result_dt,r.result_id) prev FROM lab.lab_res r JOIN lab.lab_ord o USING(order_id) WHERE r.test_code=:code) SELECT COUNT(DISTINCT pid) FROM x WHERE flag IN ('H','L') AND prev IN ('H','L')",
+    "shape": "scalar_int",
+    "params": {
+      "code": [
+        "HBA1C",
+        "GLU",
+        "LDL",
+        "CRP",
+        "UNKNOWN"
+      ]
+    },
+    "tables": [
+      "lab.lab_res",
+      "lab.lab_ord"
+    ]
+  },
+  {
+    "id": "FIN01",
+    "family_id": "FIN01",
+    "split": "train",
+    "difficulty": 2,
+    "question": "统计{year}年各有账单月份的账单总金额，保留两位小数。",
+    "sql": "SELECT substr(bill_dt,1,7),ROUND(SUM(total_amount),2) FROM fin.fee_order WHERE substr(bill_dt,1,4)=:year GROUP BY substr(bill_dt,1,7)",
+    "shape": "rows",
+    "params": {
+      "year": [
+        "2024",
+        "2025",
+        "2023",
+        "2026",
+        "2022"
+      ]
+    },
+    "tables": [
+      "fin.fee_order"
+    ]
+  },
+  {
+    "id": "FIN02",
+    "family_id": "FIN02",
+    "split": "train",
+    "difficulty": 4,
+    "question": "统计编号不超过{n}的每个账单的已支付金额，无支付为0，保留两位小数。",
+    "sql": "SELECT f.fee_id,ROUND(COALESCE(SUM(p.amount),0),2) FROM fin.fee_order f LEFT JOIN fin.fee_pay p USING(fee_id) WHERE f.fee_id<=:n GROUP BY f.fee_id",
+    "shape": "rows",
+    "params": {
+      "n": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ]
+    },
+    "tables": [
+      "fin.fee_order",
+      "fin.fee_pay"
+    ]
+  },
+  {
+    "id": "FIN03",
+    "family_id": "FIN03",
+    "split": "test",
+    "difficulty": 5,
+    "question": "列出编号不超过{n}的每个账单的支付总额和已批准理赔总额，无记录为0，分别保留两位小数。",
+    "sql": "WITH p AS (SELECT fee_id,SUM(amount) total FROM fin.fee_pay GROUP BY fee_id),c AS (SELECT fee_id,SUM(covered_amount) total FROM fin.claim WHERE status='APPROVED' GROUP BY fee_id) SELECT f.fee_id,ROUND(COALESCE(p.total,0),2),ROUND(COALESCE(c.total,0),2) FROM fin.fee_order f LEFT JOIN p USING(fee_id) LEFT JOIN c USING(fee_id) WHERE f.fee_id<=:n",
+    "shape": "rows",
+    "params": {
+      "n": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ]
+    },
+    "tables": [
+      "fin.fee_pay",
+      "fin.claim",
+      "fin.fee_order"
+    ]
+  },
+  {
+    "id": "FU01",
+    "family_id": "FU01",
+    "split": "train",
+    "difficulty": 2,
+    "question": "截至{asof}，按随访项目名称统计曾入组的去重患者数，只列有入组的项目。",
+    "sql": "SELECT c.prog_name,COUNT(DISTINCT p.pid) FROM fu.fu_plan p JOIN fu.care_prog c USING(prog_id) WHERE p.start_dt<=:asof GROUP BY c.prog_id",
+    "shape": "rows",
+    "params": {
+      "asof": [
+        "2024-06-30",
+        "2024-12-31",
+        "2025-03-31",
+        "2025-06-30",
+        "2025-12-31"
+      ]
+    },
+    "tables": [
+      "fu.fu_plan",
+      "fu.care_prog"
+    ]
+  },
+  {
+    "id": "FU02",
+    "family_id": "FU02",
+    "split": "validation",
+    "difficulty": 4,
+    "question": "截至{asof}，计算各有随访事件的项目的已完成事件比例（0到1，保留四位小数）。",
+    "sql": "SELECT p.prog_id,ROUND(AVG(CASE WHEN e.status='COMPLETED' THEN 1.0 ELSE 0.0 END),4) FROM fu.fu_event e JOIN fu.fu_plan p USING(plan_id) WHERE e.event_dt<=:asof GROUP BY p.prog_id",
+    "shape": "rows",
+    "params": {
+      "asof": [
+        "2024-06-30",
+        "2024-12-31",
+        "2025-03-31",
+        "2025-06-30",
+        "2025-12-31"
+      ]
+    },
+    "tables": [
+      "fu.fu_event",
+      "fu.fu_plan"
+    ]
+  },
+  {
+    "id": "FU03",
+    "family_id": "FU03",
+    "split": "train",
+    "difficulty": 5,
+    "question": "截至{period}月，列出每位有依从性评分患者的患者编号和最新评分（同月取最大评分编号）。",
+    "sql": "WITH x AS (SELECT p.pid,a.score,ROW_NUMBER() OVER(PARTITION BY p.pid ORDER BY a.period DESC,a.check_id DESC) rn FROM fu.fu_adherence a JOIN fu.fu_plan p USING(plan_id) WHERE a.period<=:period) SELECT pid,score FROM x WHERE rn=1",
+    "shape": "rows",
+    "params": {
+      "period": [
+        "2024-06",
+        "2024-12",
+        "2025-03",
+        "2025-06",
+        "2025-12"
+      ]
+    },
+    "tables": [
+      "fu.fu_adherence",
+      "fu.fu_plan"
+    ]
+  },
+  {
+    "id": "DM01",
+    "family_id": "DM01",
+    "split": "train",
+    "difficulty": 4,
+    "question": "统计{city}有非妊娠糖尿病门诊诊断的去重患者人数。",
+    "sql": "SELECT COUNT(DISTINCT z.pid) FROM op.mz_zd z JOIN reg.pat_mst p USING(pid) JOIN dicts.diag_dim d USING(diag_code) WHERE p.city=:city AND d.is_diabetes=1 AND d.is_gdm=0",
+    "shape": "scalar_int",
+    "params": {
+      "city": [
+        "上海",
+        "杭州",
+        "南京",
+        "苏州",
+        "北京"
+      ]
+    },
+    "tables": [
+      "op.mz_zd",
+      "reg.pat_mst",
+      "dicts.diag_dim"
+    ]
+  },
+  {
+    "id": "DM02",
+    "family_id": "DM02",
+    "split": "test",
+    "difficulty": 6,
+    "question": "统计{year}年首次观察到非妊娠糖尿病门诊诊断后30天内（含当天、不含第30天）有二甲双胍处方的去重患者数。",
+    "sql": "WITH first_dx AS (SELECT z.pid,MIN(z.diag_dt) first_dt FROM op.mz_zd z JOIN dicts.diag_dim d USING(diag_code) WHERE d.is_diabetes=1 AND d.is_gdm=0 GROUP BY z.pid) SELECT COUNT(DISTINCT a.pid) FROM first_dx a WHERE substr(a.first_dt,1,4)=:year AND EXISTS(SELECT 1 FROM rx.rp_rx r JOIN rx.rp_item i USING(rx_id) WHERE r.pid=a.pid AND i.drug_code='MET' AND r.rx_date>=a.first_dt AND r.rx_date<date(a.first_dt,'+30 days'))",
+    "shape": "scalar_int",
+    "params": {
+      "year": [
+        "2024",
+        "2025",
+        "2023",
+        "2026",
+        "2022"
+      ]
+    },
+    "tables": [
+      "op.mz_zd",
+      "dicts.diag_dim",
+      "rx.rp_rx",
+      "rx.rp_item"
+    ]
+  },
+  {
+    "id": "CROSS01",
+    "family_id": "CROSS01",
+    "split": "train",
+    "difficulty": 6,
+    "question": "统计门诊诊断编码{code}的诊断当天或之后出现异常检验结果的去重患者数。",
+    "sql": "SELECT COUNT(DISTINCT z.pid) FROM op.mz_zd z WHERE z.diag_code=:code AND EXISTS(SELECT 1 FROM lab.lab_ord o JOIN lab.lab_res r USING(order_id) WHERE o.pid=z.pid AND r.result_dt>=z.diag_dt AND r.flag IN ('H','L'))",
+    "shape": "scalar_int",
+    "params": {
+      "code": [
+        "E11",
+        "E10",
+        "I10",
+        "J06",
+        "E78"
+      ]
+    },
+    "tables": [
+      "op.mz_zd",
+      "lab.lab_ord",
+      "lab.lab_res"
+    ]
+  },
+  {
+    "id": "CROSS02",
+    "family_id": "CROSS02",
+    "split": "train",
+    "difficulty": 7,
+    "question": "统计曾有门诊诊断编码{code}的患者按城市汇总全部账单金额（每账单一次，保留两位小数）。",
+    "sql": "SELECT p.city,ROUND(SUM(f.total_amount),2) FROM reg.pat_mst p JOIN fin.fee_order f USING(pid) WHERE EXISTS(SELECT 1 FROM op.mz_zd z WHERE z.pid=p.pid AND z.diag_code=:code) GROUP BY p.city",
+    "shape": "rows",
+    "params": {
+      "code": [
+        "E11",
+        "E10",
+        "I10",
+        "J06",
+        "E78"
+      ]
+    },
+    "tables": [
+      "reg.pat_mst",
+      "fin.fee_order",
+      "op.mz_zd"
+    ]
+  },
+  {
+    "id": "CROSS03",
+    "family_id": "CROSS03",
+    "split": "test",
+    "difficulty": 7,
+    "question": "对糖尿病随访计划按计划编号统计入组前后各{days}天内的门诊次数（前窗含起点、不含入组日；后窗含入组日、不含第{days}天）。",
+    "sql": "SELECT p.plan_id,SUM(CASE WHEN v.visit_dt>=date(p.start_dt,'-'||:days||' days') AND v.visit_dt<p.start_dt THEN 1 ELSE 0 END),SUM(CASE WHEN v.visit_dt>=p.start_dt AND v.visit_dt<date(p.start_dt,'+'||:days||' days') THEN 1 ELSE 0 END) FROM fu.fu_plan p LEFT JOIN op.mz_jz v USING(pid) WHERE p.prog_id='DM' GROUP BY p.plan_id",
+    "shape": "rows",
+    "params": {
+      "days": [
+        7,
+        14,
+        30,
+        60,
+        90
+      ]
+    },
+    "tables": [
+      "fu.fu_plan",
+      "op.mz_jz"
+    ]
+  }
+]

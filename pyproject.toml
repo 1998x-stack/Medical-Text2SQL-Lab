@@ -15,3 +15,4 @@ include = ["medsql*"]
 
 [tool.setuptools.package-data]
 "medsql.data" = ["*.json"]
+"medsql.dataset" = ["*.json"]
