@@ -1,0 +1,1271 @@
+{
+  "schema_version": "v2.1",
+  "tables": {
+    "reg.pat_mst": [
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "sex",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "birth_date",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "province",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "city",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "signup_date",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "marital_status",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true
+      }
+    ],
+    "reg.pat_id_map": [
+      {
+        "name": "map_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "source_system",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "source_pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "reg.pat_ins": [
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "insurance_type",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "effective_from",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "reg.geo_dim": [
+      {
+        "name": "city",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "province",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "region_group",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "op.mz_jz": [
+      {
+        "name": "visit_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "visit_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "dept_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "doctor_id",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "chief_complaint",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true
+      }
+    ],
+    "op.mz_zd": [
+      {
+        "name": "diag_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "visit_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "diag_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "diag_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "primary_flag",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "op.mz_vitals": [
+      {
+        "name": "vital_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "visit_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "bmi",
+        "type": "REAL",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "sbp",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "dbp",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      }
+    ],
+    "op.dept_dim": [
+      {
+        "name": "dept_code",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "dept_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "op.doc_dim": [
+      {
+        "name": "doctor_id",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "dept_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "professional_title",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "ip.zy_ry": [
+      {
+        "name": "admission_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "admit_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "discharge_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "dept_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "discharge_status",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "ip.zy_zd": [
+      {
+        "name": "diag_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "admission_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "diag_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "primary_flag",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "ip.zy_bed": [
+      {
+        "name": "admission_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "ward_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "bed_no",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "ip.zy_proc": [
+      {
+        "name": "proc_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "admission_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "proc_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "performed_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "ip.ward_dim": [
+      {
+        "name": "ward_code",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "dept_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "bed_count",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "rx.rp_rx": [
+      {
+        "name": "rx_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "visit_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "rx_date",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "source",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "rx.rp_item": [
+      {
+        "name": "item_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "rx_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "drug_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "dose_mg",
+        "type": "REAL",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "days_supply",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "qty",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      }
+    ],
+    "rx.rp_disp": [
+      {
+        "name": "dispense_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "item_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "dispense_date",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "rx.yp_dim": [
+      {
+        "name": "drug_code",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "generic_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "drug_class",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "unit_price",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "rx.yp_inv": [
+      {
+        "name": "lot_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "drug_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "stock_qty",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "expiry_date",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "warehouse",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "lab.lab_ord": [
+      {
+        "name": "order_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "visit_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "order_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "lab.lab_res": [
+      {
+        "name": "result_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "order_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "test_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "result_num",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "result_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "flag",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "lab.lab_dim": [
+      {
+        "name": "test_code",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "test_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "unit",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "lower_bound",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "upper_bound",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "lab.lab_qc": [
+      {
+        "name": "qc_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "result_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "reviewed_flag",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fin.fee_order": [
+      {
+        "name": "fee_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "visit_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "admission_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true
+      },
+      {
+        "name": "bill_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "total_amount",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "category",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fin.fee_pay": [
+      {
+        "name": "pay_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "fee_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "pay_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "amount",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "pay_method",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fin.claim": [
+      {
+        "name": "claim_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "fee_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "payer_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "covered_amount",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fin.payer_dim": [
+      {
+        "name": "payer_code",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "payer_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fu.care_prog": [
+      {
+        "name": "prog_id",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "prog_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "diag_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fu.fu_plan": [
+      {
+        "name": "plan_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "pid",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "prog_id",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "start_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "planned_end_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fu.fu_event": [
+      {
+        "name": "event_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "plan_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "event_dt",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "channel",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "fu.fu_adherence": [
+      {
+        "name": "check_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "plan_id",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "period",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "score",
+        "type": "REAL",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "dicts.diag_group_dim": [
+      {
+        "name": "diag_group",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "display_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "dicts.diag_dim": [
+      {
+        "name": "diag_code",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "diag_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "diag_group",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "is_diabetes",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "is_gdm",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "dicts.drug_synonym": [
+      {
+        "name": "syn_id",
+        "type": "INTEGER",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "drug_code",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "term",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ],
+    "dicts.metric_def": [
+      {
+        "name": "metric_id",
+        "type": "TEXT",
+        "pk": true,
+        "nullable": false
+      },
+      {
+        "name": "metric_name",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "definition",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      },
+      {
+        "name": "grain",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false
+      }
+    ]
+  },
+  "relationships": [
+    {
+      "parent": "reg.geo_dim.city",
+      "child": "reg.pat_mst.city"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "reg.pat_id_map.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "reg.pat_ins.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "op.mz_jz.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "op.mz_zd.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "ip.zy_ry.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "ip.zy_zd.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "rx.rp_rx.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "lab.lab_ord.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "fin.fee_order.pid"
+    },
+    {
+      "parent": "reg.pat_mst.pid",
+      "child": "fu.fu_plan.pid"
+    },
+    {
+      "parent": "op.dept_dim.dept_code",
+      "child": "op.doc_dim.dept_code"
+    },
+    {
+      "parent": "op.dept_dim.dept_code",
+      "child": "op.mz_jz.dept_code"
+    },
+    {
+      "parent": "op.dept_dim.dept_code",
+      "child": "ip.ward_dim.dept_code"
+    },
+    {
+      "parent": "op.dept_dim.dept_code",
+      "child": "ip.zy_ry.dept_code"
+    },
+    {
+      "parent": "op.doc_dim.doctor_id",
+      "child": "op.mz_jz.doctor_id"
+    },
+    {
+      "parent": "op.mz_jz.visit_id",
+      "child": "op.mz_zd.visit_id"
+    },
+    {
+      "parent": "op.mz_jz.visit_id",
+      "child": "op.mz_vitals.visit_id"
+    },
+    {
+      "parent": "op.mz_jz.visit_id",
+      "child": "rx.rp_rx.visit_id"
+    },
+    {
+      "parent": "op.mz_jz.visit_id",
+      "child": "lab.lab_ord.visit_id"
+    },
+    {
+      "parent": "op.mz_jz.visit_id",
+      "child": "fin.fee_order.visit_id"
+    },
+    {
+      "parent": "ip.zy_ry.admission_id",
+      "child": "ip.zy_zd.admission_id"
+    },
+    {
+      "parent": "ip.zy_ry.admission_id",
+      "child": "ip.zy_bed.admission_id"
+    },
+    {
+      "parent": "ip.zy_ry.admission_id",
+      "child": "ip.zy_proc.admission_id"
+    },
+    {
+      "parent": "ip.zy_ry.admission_id",
+      "child": "fin.fee_order.admission_id"
+    },
+    {
+      "parent": "ip.ward_dim.ward_code",
+      "child": "ip.zy_bed.ward_code"
+    },
+    {
+      "parent": "rx.rp_rx.rx_id",
+      "child": "rx.rp_item.rx_id"
+    },
+    {
+      "parent": "rx.rp_item.item_id",
+      "child": "rx.rp_disp.item_id"
+    },
+    {
+      "parent": "rx.yp_dim.drug_code",
+      "child": "rx.rp_item.drug_code"
+    },
+    {
+      "parent": "rx.yp_dim.drug_code",
+      "child": "rx.yp_inv.drug_code"
+    },
+    {
+      "parent": "rx.yp_dim.drug_code",
+      "child": "dicts.drug_synonym.drug_code"
+    },
+    {
+      "parent": "lab.lab_ord.order_id",
+      "child": "lab.lab_res.order_id"
+    },
+    {
+      "parent": "lab.lab_dim.test_code",
+      "child": "lab.lab_res.test_code"
+    },
+    {
+      "parent": "lab.lab_res.result_id",
+      "child": "lab.lab_qc.result_id"
+    },
+    {
+      "parent": "fin.fee_order.fee_id",
+      "child": "fin.fee_pay.fee_id"
+    },
+    {
+      "parent": "fin.fee_order.fee_id",
+      "child": "fin.claim.fee_id"
+    },
+    {
+      "parent": "fin.payer_dim.payer_code",
+      "child": "fin.claim.payer_code"
+    },
+    {
+      "parent": "fu.care_prog.prog_id",
+      "child": "fu.fu_plan.prog_id"
+    },
+    {
+      "parent": "fu.fu_plan.plan_id",
+      "child": "fu.fu_event.plan_id"
+    },
+    {
+      "parent": "fu.fu_plan.plan_id",
+      "child": "fu.fu_adherence.plan_id"
+    },
+    {
+      "parent": "dicts.diag_dim.diag_code",
+      "child": "op.mz_zd.diag_code"
+    },
+    {
+      "parent": "dicts.diag_dim.diag_code",
+      "child": "ip.zy_zd.diag_code"
+    },
+    {
+      "parent": "dicts.diag_dim.diag_code",
+      "child": "fu.care_prog.diag_code"
+    },
+    {
+      "parent": "dicts.diag_group_dim.diag_group",
+      "child": "dicts.diag_dim.diag_group"
+    }
+  ],
+  "constraints": {
+    "reg.pat_id_map": [
+      "UNIQUE(source_system, source_pid)"
+    ],
+    "op.mz_zd": [
+      "CHECK(primary_flag IN (0,1))"
+    ],
+    "ip.zy_zd": [
+      "CHECK(primary_flag IN (0,1))"
+    ],
+    "ip.ward_dim": [
+      "CHECK(bed_count > 0)"
+    ],
+    "ip.zy_bed": [
+      "CHECK(bed_no > 0)"
+    ],
+    "rx.yp_inv": [
+      "CHECK(stock_qty >= 0)"
+    ],
+    "rx.yp_dim": [
+      "CHECK(unit_price >= 0)"
+    ],
+    "lab.lab_dim": [
+      "CHECK(lower_bound <= upper_bound)"
+    ],
+    "lab.lab_qc": [
+      "CHECK(reviewed_flag IN (0,1))"
+    ],
+    "fin.fee_order": [
+      "CHECK(total_amount >= 0)"
+    ],
+    "fin.fee_pay": [
+      "CHECK(amount >= 0)"
+    ],
+    "fin.claim": [
+      "CHECK(covered_amount >= 0)"
+    ],
+    "fu.fu_adherence": [
+      "CHECK(score BETWEEN 0 AND 1)"
+    ],
+    "dicts.diag_dim": [
+      "CHECK(is_diabetes IN (0,1))",
+      "CHECK(is_gdm IN (0,1))",
+      "CHECK(is_gdm <= is_diabetes)"
+    ]
+  },
+  "indexes": {
+    "reg.pat_mst": [
+      [
+        "city"
+      ]
+    ],
+    "op.mz_jz": [
+      [
+        "pid",
+        "visit_dt"
+      ]
+    ],
+    "op.mz_zd": [
+      [
+        "diag_code",
+        "diag_dt"
+      ],
+      [
+        "pid",
+        "diag_dt"
+      ]
+    ],
+    "ip.zy_ry": [
+      [
+        "pid",
+        "admit_dt"
+      ]
+    ],
+    "rx.rp_rx": [
+      [
+        "pid",
+        "rx_date"
+      ]
+    ],
+    "rx.rp_item": [
+      [
+        "rx_id"
+      ],
+      [
+        "drug_code"
+      ]
+    ],
+    "lab.lab_ord": [
+      [
+        "pid",
+        "order_dt"
+      ]
+    ],
+    "fin.fee_order": [
+      [
+        "pid",
+        "bill_dt"
+      ]
+    ],
+    "fu.fu_plan": [
+      [
+        "pid"
+      ]
+    ]
+  }
+}

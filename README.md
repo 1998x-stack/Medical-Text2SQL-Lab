@@ -4,7 +4,7 @@
 
 面向企业医疗数据分析的中文 Text2SQL 研究工程。目标不是简单生成 SQL，而是把规则化合成数据、可验证训练任务、可靠执行反馈、领域模型训练与受控 Agent 连接成完整研发闭环。
 
-**Release scope:** 本次为 P00–P08 完整 Markdown 设计发布。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。仓库尚未导入前序本地实验代码、SQLite 工件或模型权重，也未完成真实 GPU 训练和生产部署。
+**Release scope:** P00–P08 设计文档齐全，P00/P01 Python 工程与合成数据库实现已加入；实际 CI 状态见 Actions。全部数据必须虚构；不连接真实医院数据库，不提供临床建议。P02–P08 实施、GPU 训练及生产部署仍待完成。
 
 ## Architecture
 
@@ -76,7 +76,7 @@ docs/
   agent/      # deployment
 ```
 
-The planned implementation package layout is described in [architecture](docs/ARCHITECTURE.md). No empty source folders are presented as working code.
+Current implementation: `medsql/config.py`, `medsql/provenance.py`, `medsql/data/`, `database/ddl/`, `configs/data/`, `tests/`. See [P00](docs/implementation/P00.md) and [P01](docs/implementation/P01.md). Remaining package layout is planned.
 
 ## Getting started
 
@@ -88,11 +88,17 @@ git switch phase/01-database
 git switch main
 ```
 
-Read [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md) and [AGENTS.md](AGENTS.md). Use phase gates before implementing each subsystem. Training commands in the runbook are proposed interfaces, not runnable in this documentation-only repository.
+Read [ROADMAP](docs/ROADMAP.md), [ARCHITECTURE](docs/ARCHITECTURE.md) and [AGENTS.md](AGENTS.md). Use phase gates before implementing each subsystem. Training commands remain proposed interfaces. Current data pipeline can be run using Python 3.10+ with no runtime dependencies:
+
+```bash
+python -m unittest discover -s tests -v
+python -m medsql.data.generate --config configs/data/smoke.json --output runs/smoke
+python -m medsql.data.audit --db runs/smoke
+```
 
 ## Evidence and limitations
 
-The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. Those artifacts are not yet imported here. The 31-family/155-task scale is only a smoke target; no measured LLM accuracy, comparative RL results, GPU throughput, production security certification or CI pass is claimed.
+The previous local V2 prototype is separate from this repository; it included synthetic DB, oracle generation, basic retrieval, bounded execution and a CPU finite-action policy demonstration. The repository implementation is a new registry-based version, not a byte-identical import of that prototype. Generated snapshots are excluded from Git. The 31-family/155-task scale is only a smoke target; no measured LLM accuracy, comparative RL results, GPU throughput, production security certification or CI pass is claimed.
 
 All future experiment reports must identify immutable data and model revisions, raw predictions, evaluation protocol, actual commands and resource cost. Never confuse oracle integrity with model accuracy.
 
