@@ -29,7 +29,7 @@ medsql/training/{rollout,advantage,loss,grpo,distributed,metrics}.py; verifier s
 Global rollout batch must preserve complete groups and satisfy framework/rank divisibility. Pin TRL or custom implementation; verify actual loss implementation against reference. Use measured GPU memory; avoid assuming 4-bit QLoRA + generation engine + reference fits.
 
 ## Why G matters
-For independent binary success probability p, no mixed success group probability p^G+(1-p)^G. At p=.4: G=4 gives 15.52%, G=8 gives 1.74592%. This does not apply directly to correlated completions or continuous proxy rewards; measure empirical mixed-exact and zero-variance rates. Doubling G doubles nominal rollout and verification demand.
+For independent binary success probability p, no mixed success group probability p^G+(1-p)^G. At p=.4: G=4 gives 15.52%, G=8 gives 1.745152%. This does not apply directly to correlated completions or continuous proxy rewards; measure empirical mixed-exact and zero-variance rates. Doubling G doubles nominal rollout and verification demand.
 
 ## Acceptance
 Known toy rewards produce expected advantage signs; compare loss and gradient to small reference implementation; actual model update finite and adapter changes; save/resume tested. Inject missing snapshot, long SQL and worker death; ranks recover or coordinated abort without hang. Evaluate held-out EX/test-suite vs SFT with matched context and budget. Record real predictions, checkpoint and resource use; no accuracy claims before execution.
