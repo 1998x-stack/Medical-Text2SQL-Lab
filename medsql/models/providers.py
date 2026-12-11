@@ -48,25 +48,34 @@ class DeepSeekProvider:
 
 class LocalProvider:
     name="local-hf"
-    def __init__(self,path,max_tokens=1024,context_tokens=8192):
+    def __init__(self,path,max_tokens=1024,context_tokens=8192,adapter=None,quantization="none",device=None):
         from pathlib import Path
+        from medsql.training.model import load_base,tree_hash
+        from medsql.training.checkpoint import verify
+        from medsql.provenance import digest
         root=Path(path).resolve()
-        if not root.is_dir(): raise ValueError("local weights directory required")
-        os.environ["HF_HUB_OFFLINE"]="1"
-        os.environ["TRANSFORMERS_OFFLINE"]="1"
+        self.base_revision=tree_hash(root)
+        self.fixture=(root/"medsql_fixture.json").exists()
+        self.adapter_id=None
+        if adapter is not None:
+            m=verify(adapter)
+            identity=m["identity"]
+            if identity["base_revision"]!=self.base_revision or identity["config"]["quantization"]!=quantization: raise ValueError("adapter base or precision mismatch")
+            self.adapter_id=m["checkpoint_id"]; self.fixture=self.fixture or identity["fixture"]
+        self.model,self.tokenizer=load_base(root,quantization,device)
+        if adapter is not None:
+            from peft import PeftModel
+            self.model=PeftModel.from_pretrained(self.model,str(Path(adapter)/"adapter"),is_trainable=False,local_files_only=True)
+        self.model.eval(); self.model.config.use_cache=True
         import torch
-        from transformers import AutoTokenizer,AutoModelForCausalLM
-        from medsql.provenance import digest,file_hash
-        self.revision=digest({str(f.relative_to(root)):file_hash(f) for f in sorted(root.rglob("*")) if f.is_file()})
-        self.tokenizer=AutoTokenizer.from_pretrained(str(root),local_files_only=True,trust_remote_code=False)
-        self.model=AutoModelForCausalLM.from_pretrained(str(root),local_files_only=True,trust_remote_code=False,torch_dtype="auto")
-        self.model.to("cuda" if torch.cuda.is_available() else "cpu").eval()
-        self.torch=torch; self.max_tokens=max_tokens; self.context_tokens=context_tokens
+        self.torch=torch; self.max_tokens=max_tokens; self.context_tokens=context_tokens; self.quantization=quantization
+        self.revision=digest({"base":self.base_revision,"adapter":self.adapter_id,"quantization":quantization})
+        self.generation_config={"max_tokens":max_tokens,"context_tokens":context_tokens,"quantization":quantization,"do_sample":False,"base_revision":self.base_revision,"adapter_id":self.adapter_id}
     def generate(self,messages):
         ids=self.tokenizer.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,return_tensors="pt")
         if ids.shape[-1]+self.max_tokens>self.context_tokens: raise ValueError("local token budget exceeded")
         ids=ids.to(self.model.device)
         with self.torch.inference_mode():
-            out=self.model.generate(input_ids=ids,attention_mask=self.torch.ones_like(ids),do_sample=False,max_new_tokens=self.max_tokens,pad_token_id=self.tokenizer.pad_token_id if self.tokenizer.pad_token_id is not None else self.tokenizer.eos_token_id)
+            out=self.model.generate(input_ids=ids,attention_mask=self.torch.ones_like(ids),do_sample=False,max_new_tokens=self.max_tokens,pad_token_id=self.tokenizer.pad_token_id)
         generated=out[0,ids.shape[-1]:]
         return Completion(self.tokenizer.decode(generated,skip_special_tokens=True),self.revision,usage={"prompt_tokens":int(ids.shape[-1]),"completion_tokens":int(generated.shape[-1])})
